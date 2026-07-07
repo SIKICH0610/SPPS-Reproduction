@@ -1,0 +1,9 @@
+# Core simulation
+numpy>=1.23
+scipy>=1.9
+
+# Plotting and the example scripts (optional but used by examples/)
+matplotlib>=3.5
+
+# Testing (optional)
+pytest>=7.0

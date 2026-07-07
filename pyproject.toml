@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spps-sim"
+version = "0.1.0"
+description = "Simulation framework for the Solid-Phase Peptide Synthesis (SPPS) process"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.9",
+]
+
+[project.optional-dependencies]
+# Plotting and the example scripts.
+plot = ["matplotlib>=3.5"]
+# Test runner.
+test = ["pytest>=7.0"]
+
+[tool.setuptools]
+packages = ["spps"]
