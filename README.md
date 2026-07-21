@@ -116,38 +116,56 @@ PeptideBuild ─▶ SPPSBuildSimulator.run()
 
 ---
 
-## ⚠️ About the rate constants
+## About the rate constants
 
-**The paper deliberately does not publish its numeric rate constants**
-("we omit the details about exact kinetic constants utilized in each case").
-The constants in `spps/kinetics.py` are therefore **illustrative placeholders**,
-hand-tuned so the simulator reproduces the paper's *qualitative regimes*:
+The optimization paper deliberately does **not** publish its numeric rate
+constants (*"we omit the details about exact kinetic constants utilized in each
+case"*). However, it is built on two upstream kinetics papers that **do** publish
+theirs, and those values are now used here:
 
-- coupling reaching ~99% conversion in **minutes / hours / days** for
-  **Fast / Moderate / Slow** couplers;
-- D-isomer impurity growing at **None / Slow / Moderate / Fast** rates.
+| Constants | Status | Source |
+|---|---|---|
+| Activation, hydrolysis, HCN formation (`ka1`–`ka7`, `ka10`–`ka13`) | **real** | Wang et al., *Ind. Eng. Chem. Res.* **2023**, 62, 14986, Table 2 |
+| Coupling ratios (`kc1`–`kc4`), capping (`kc5`), racemization (`ka8`/`ka9`) | **real** | Wang et al., *AIChE J.* **2024**, 70, e18453, Table 2 |
 
-They are **not** fitted to the paper's Table 6. Every constant is overridable —
-to model a real campaign, drop in constants regressed from experimental kinetic
-data (see `RateConstants`, and the amino-acid presets `COUPLING_KC1` / `ISOMER_KA`).
+Each constant carries an inline comment naming its source, the original value and
+the unit conversion applied (the papers report `L/mol·min`; this package uses
+`M⁻¹h⁻¹`, hence ×60). Values are quoted at the papers' reference temperature of
+20 °C — this model is isothermal, so the Arrhenius *Eₐ* terms are not carried.
 
-### How close the placeholders land
+### Still estimated
 
-Single-cycle purity/yield vs. the paper's Table 6 (illustrative constants):
+Neither kinetics paper fits more than **one** coupling and **one** racemization,
+so these remain scaled estimates rather than measurements:
+
+- the **Fast / Slow** entries of `COUPLING_KC1` (only *Moderate* is anchored, = 191)
+- the **Slow / Moderate** entries of `ISOMER_KA` (only *Fast* is anchored)
+- the premature-cleaving constants `kc10`–`kc12` — the `inert` pathway is an
+  extension introduced by the optimization paper and is measured in neither
+  kinetics paper (it is also resin-dependent, so no universal value exists)
+- reactor volumes and resin loading in `ProcessParameters` — set these to your
+  own process values, as the coupling rate depends on concentration as strongly
+  as it does on the rate constant
+
+Every value is overridable via `RateConstants`, `COUPLING_KC1` and `ISOMER_KA`.
+
+### Agreement with the paper
+
+Using the published constants above (i.e. *not* tuned to produce these numbers):
 
 | Type | Paper P / Y | This sim P / Y |
 |---|---|---|
-| AA-MM | 0.987 / 0.985 | 0.986 / 0.983 |
-| AA-FN | 0.999 / 0.998 | 0.997 / 0.996 |
-| AA-SF | 0.959 / 0.959 | 0.968 / 0.957 |
+| AA-MM | 0.987 / 0.985 | 0.987 / 0.982 |
+| AA-FN | 0.999 / 0.998 | 0.996 / 0.994 |
+| AA-SF | 0.959 / 0.959 | 0.963 / 0.949 |
 
 Five-cycle **Benchmark 8** under standard-protocol conditions:
 
 | Metric | Paper (PRC) | This sim |
 |---|---|---|
-| Purity | 0.944 | 0.939 |
-| Yield | 0.924 | 0.913 |
-| Total reaction time | 61 h | 60 h |
+| Purity | 0.944 | **0.9425** |
+| Yield | 0.924 | 0.910 |
+| Total reaction time | 61 h | 59.5 h |
 
 ---
 
